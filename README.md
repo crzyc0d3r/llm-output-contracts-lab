@@ -1,4 +1,4 @@
-# llm-output-contracts-lab
+# LLM output contracts lab
 
 A small, runnable comparison of the three ways to get a **fixed-choice decision** out of a language model, all driven by the *same* next-token distribution so the only thing that changes is the output contract:
 
@@ -20,17 +20,7 @@ This lab makes those differences measurable: decision accuracy, how often the ap
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    D["data.py<br/>seeded synthetic tickets<br/>3 teams + mixed-topic cases"] -->|"(ticket, style, response) pairs"| LM["lm.py — TinyLM<br/>style-aware trigram<br/>+ ticket-conditioning (PMI)<br/>counts passes & positions"]
-    LM --> F["free_decode<br/>generate → regex / json.loads"]
-    LM --> C["constrained_decode<br/>trie-masked JSON<br/>(optional fast-forward)"]
-    LM --> S["score_candidates<br/>teacher-forced scores<br/>→ softmax over answers"]
-    F --> E["evaluate.py<br/>accuracy · validity · cost<br/>escalation policy"]
-    C --> E
-    S --> E
-    E --> CLI["cli.py<br/>demo · eval · escalate"]
-```
+![LLM output contracts lab workflow from data.py to cli.py](docs/architecture.svg)
 
 ## Code map
 
@@ -75,7 +65,7 @@ The n-gram part learns the response templates; the PMI part learns that "charged
 
 ```bash
 python -m venv .venv && source .venv/bin/activate   # optional
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 
 python cli.py demo                                   # the double-charge ticket through all three contracts
 python cli.py demo --ticket "my login link has expired"
