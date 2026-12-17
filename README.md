@@ -52,12 +52,16 @@ llm-output-contracts-lab/
 
 ### About the model
 
-To compare contracts without a GPU, every strategy runs on `TinyLM`, a deliberately transparent conditional language model:
+Every strategy runs on `TinyLM`, a conditional language model small enough to run without a GPU.
+For candidate token $`w`$, the n-gram model uses the output style $`s`$ and the
+previous two response tokens $`h`$. The ticket contributes a weighted mean
+of clipped pointwise mutual information (PMI) over its known words $`C`$.
 
+```math
+\mathrm{logit}(w)=\log P_{\mathrm{ngram}}(w\mid s,h)+\frac{\lambda}{\vert C\vert}\sum_{c\in C}\mathrm{PMI}(c,w)
 ```
-logit(w) = log P_ngram(w | output style, previous two response tokens)    # format and fluency
-         + λ · mean over ticket words c of PMI(c, w)                       # conditioning on the ticket
-```
+
+If the ticket has no known words, the model uses only the first term.
 
 The n-gram part learns the response templates; the PMI part learns that "charged" and "refund" push probability toward `billing`. It is not a transformer, but it exposes the same interface the strategies need from one (a next-token distribution given a prompt and a prefix, and teacher-forced sequence scores), and its cost counters follow transformer accounting: decoding pays one sequential pass per generated token, scoring pays one batched pass for all candidates.
 
